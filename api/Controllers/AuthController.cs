@@ -1,6 +1,13 @@
+using System.Security.Claims;
+using System.Security.Cryptography;
+using api.DbServices;
 using api.Helpers;
 using api.Models.Dtos;
 using api.Services;
+using Microsoft.AspNetCore.Authentication;
+using Microsoft.AspNetCore.Authentication.Cookies;
+using Microsoft.AspNetCore.Authentication.Google;
+using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Infrastructure;
@@ -12,8 +19,10 @@ namespace api.Controller
     public class AuthController : ControllerBase
     {
         private readonly IAuthService _authService;
-        public AuthController(IAuthService authService)
+        private readonly IUserService _userService;
+        public AuthController(IAuthService authService,IUserService userService)
         {
+            _userService=userService;
             _authService=authService;
         }
         
@@ -76,6 +85,26 @@ namespace api.Controller
             });
             return AuthService.Success==true ? Ok(AuthService) : BadRequest(AuthService);
         }
+        
+        [HttpGet("me")]
+        [Authorize(AuthenticationSchemes = JwtBearerDefaults.AuthenticationScheme)]
+
+        public async Task<IActionResult> Me(CancellationToken ct)
+        {
+           
+            var UserId = UserHelper.GetUserId(User);
+            if (UserId == Guid.Empty)
+            {
+                return BadRequest();
+            }
+            var serviceResult = await _userService.GetUserMeAsync(UserId,ct);
+            Console.WriteLine(serviceResult.Data.UserId);
+            if (serviceResult.Success == false)
+            {
+                return BadRequest(serviceResult);
+            }
+            return Ok(serviceResult);
+        }
         [HttpPost("refresh")]
         public async Task<IActionResult> Refresh(CancellationToken ct)
         {
@@ -110,6 +139,36 @@ namespace api.Controller
             };
             return Ok(ResponseDto);
             
+        }
+        [HttpGet("google")]
+        public IActionResult GoogleLogin()
+        {
+            return Challenge(new AuthenticationProperties
+            {
+                RedirectUri = Url.Action(nameof(GoogleLoginCallBack))
+            }, GoogleDefaults.AuthenticationScheme);
+        }
+        [HttpGet("google-login-complete")]
+        [Authorize(AuthenticationSchemes = CookieAuthenticationDefaults.AuthenticationScheme)]
+        public async Task<IActionResult> GoogleLoginCallBack(CancellationToken ct)
+        {
+            var ServiceResult = await _authService.FindOrCreateUserGoogleAndGenerateJwt(User,ct);
+
+            await HttpContext.SignOutAsync(CookieAuthenticationDefaults.AuthenticationScheme);
+            if (ServiceResult.Success == false || ServiceResult.Data == null)
+                {
+                    return BadRequest(ServiceResult);
+                }
+            Response.Cookies.Append("refreshToken",ServiceResult.Data.Plain!,new CookieOptions
+                {
+                   HttpOnly= true,
+                   Secure=true,
+                   SameSite=SameSiteMode.None,
+                   Expires= ServiceResult.Data.ExpDatePlain 
+                });
+            
+                
+            return Redirect($"{Environment.GetEnvironmentVariable("WEB_URL")}/auth/success?token={ServiceResult.Data.Token}");
         }
     }
 }

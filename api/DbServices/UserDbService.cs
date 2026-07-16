@@ -13,7 +13,7 @@ namespace api.DbServices
         {
             _dbContext=appDbContext;
         }
-        public async Task<Guid> AddNewUserAsync(string Email,string Name,RoleEnum Role,string PasswordHash,CancellationToken ct)
+        public async Task<User?> AddNewUserAsync(string Email,string Name,RoleEnum Role,string? PasswordHash,string? Avatar,string? GoogleId,CancellationToken ct)
         {
             try
             {
@@ -22,16 +22,18 @@ namespace api.DbServices
                     Email=Email,
                     Name=Name,
                     Role=Role,
-                    PasswordHash=PasswordHash
+                    PasswordHash=PasswordHash,
+                    google_id=GoogleId,
+                    AvatarURL=Avatar
                 };
                 await _dbContext.Users.AddAsync(NewUser,ct);
                 await _dbContext.SaveChangesAsync(ct);
-                return NewUser.Id;
+                return NewUser;
             }
             catch(Exception ex)
             {
                 Console.WriteLine(ex.Message);
-                return Guid.Empty;
+                return null;
             }
         }
 

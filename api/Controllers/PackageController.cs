@@ -13,8 +13,10 @@ namespace api.Controller
     public class PackageController : ControllerBase
     {
         private readonly IPackageDbService _packageDbService;
-        public PackageController(IPackageDbService packageDbService)
+        private readonly IPackageService _packageService;
+        public PackageController(IPackageDbService packageDbService,IPackageService packageService)
         {
+            _packageService=packageService;
             _packageDbService=packageDbService;
         }
         public record addPackageDto(string Name,decimal Price,int Type,int Limit);
@@ -23,6 +25,12 @@ namespace api.Controller
         {
             var serviceResult = _packageDbService.AddPackageAsync(dto.Name,dto.Price,(PackageEnum)dto.Type,dto.Limit,ct);
             return Ok("Ok");
+        }
+        [HttpGet("packages")]
+        public async Task<IActionResult> GetPackages(CancellationToken ct)
+        {
+            var serviceResult=await _packageService.GetPackagesAsync(ct);
+            return Ok(serviceResult);
         }
         
     }

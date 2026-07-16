@@ -53,6 +53,12 @@ namespace api.DbServices
                 return ResponseHelper.GenerateResponse<PartyEvent?>(null,ex.Message,false);
             }
         }
+        public async Task<List<PartyEvent?>?> FindEventsForUserAsync(Guid UserId,CancellationToken ct)
+        {
+            var Events = await _dbContext.PartyEvents.Where(p=>p.UserId==UserId).ToListAsync(ct);
+            
+            return Events;
+        }
         public async Task<PartyEvent?> FindPartyEventByIdAsync(Guid EventId,CancellationToken ct)
         {
             try
@@ -66,6 +72,20 @@ namespace api.DbServices
                 
             }
         }
+
+        public async Task<bool> IsUserOwnerEvent(Guid EventId, Guid UserId, CancellationToken ct)
+        {
+            try
+            {
+                var eventFromDb = await _dbContext.PartyEvents.FirstOrDefaultAsync(p=>p.UserId==UserId && p.Id==EventId,ct);
+                return eventFromDb!=null;
+            }
+            catch(Exception ex)
+            {
+                throw;
+            }
+        }
+
         public async Task<PartyEvent?> UpdateStatus(Guid EventId,EventStatusEnum status,CancellationToken ct)
         {
              try
@@ -84,5 +104,6 @@ namespace api.DbServices
                 throw new Exception();
             }
         }
+        
     }
 }

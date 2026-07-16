@@ -25,10 +25,13 @@ namespace api.Controller
             return Ok(new { uploadUrl = url, mediaId });
         }
         [HttpPost("upload-done")]
-        public async Task<IActionResult> UploadDone()
+        public async Task<IActionResult> UploadDone([FromBody] UploadDoneDto dto,CancellationToken ct)
         {
-            return Ok("Ok");
+            var res = await _mediaService.UploadDoneFile(dto);
+            return Ok(res);
         }
+        // [HttpGet("media-user")]
+
         
     }
 }

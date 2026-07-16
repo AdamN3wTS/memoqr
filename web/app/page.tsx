@@ -1,7 +1,9 @@
 export default function Home() {
   return (
-    <div className="flex flex-col flex-1 items-center justify-center font-sans">
+    <div className="w-full flex flex-col items-center">
+      <section className="relative  w-7xl"></section>
       
     </div>
-  );
+      
+);
 }

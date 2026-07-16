@@ -1,0 +1,21 @@
+import { MediaDto } from "./media"
+
+export interface EventDto{
+    eventId:string,
+    name:string,
+    packageId:string,
+    type:number,
+    status:number,
+    endAt:Date,
+    stoppedAt:Date|null
+}
+export interface FullEventDto{
+    eventId:string,
+    name:string,
+    packageId:string,
+    type:number,
+    status:number,
+    endAt:Date,
+    stoppedAt:Date|null
+    medias:MediaDto[]|[]
+}

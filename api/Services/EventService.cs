@@ -11,10 +11,12 @@ namespace api.Services
     {
        
         private readonly IEventDbService _eventDbService;
+        private readonly IMediaService _mediaService;
         private readonly ILogger<EventService> _logger;
-        public EventService(IEventDbService eventDbService, ILogger<EventService> logger)
+        public EventService(IEventDbService eventDbService, ILogger<EventService> logger,IMediaService mediaService)
         {
             _logger = logger;
+            _mediaService = mediaService;
             _eventDbService=eventDbService;
         }
         public async Task<ResponseDto<Guid?>> CreateEventAsync(Guid UserId,CreateEventDto dto,CancellationToken ct)
@@ -23,7 +25,7 @@ namespace api.Services
             {
             
                 _logger.LogError($"User : {UserId} started creating Event with Package : {dto.PackageId}");
-                var Event= await _eventDbService.CreateEventWithPurchaseAsync(UserId,dto.Name,dto.PackageId,(EventEnum)dto.type,ct);
+                var Event= await _eventDbService.CreateEventWithPurchaseAsync(UserId,dto.Name,dto.PackageId,(EventEnum)dto.Type,ct);
                 if (Event == null)
                 {
                     _logger.LogError($"CreateEventWithPurchaseAsync Error: {Event.Message}");
@@ -34,11 +36,78 @@ namespace api.Services
             catch(Exception ex)
             {
                 _logger.LogError(ex.Message);
-                return ResponseHelper.GenerateResponse<Guid?>(Guid.Empty,"failed",false);
+                return ResponseHelper.GenerateResponse<Guid?>(Guid.Empty,"failed",false,true);
 
-                ;
+                
             }
                 
         }
+        public async Task<ResponseDto<List<EventDto>?>> GetEventsForUser(Guid UserId,CancellationToken ct)
+        {
+            try
+            {
+                var Events = await _eventDbService.FindEventsForUserAsync(UserId,ct);
+                if (Events == null)
+                {
+                    return ResponseHelper.GenerateResponse<List<EventDto>?>(new List<EventDto>(),"failed",false,false);
+                }
+                var EventsDto = Events.Select(p=>new EventDto(p.Id,p.Name,p.PackageId,p.Type,p.Status,p.EndAt,p.StoppedAt)).ToList();
+                return ResponseHelper.GenerateResponse<List<EventDto>?>(EventsDto,"success",true,false);
+
+            }
+            catch(Exception ex)
+            {
+
+                _logger.LogError(ex.Message);
+                return ResponseHelper.GenerateResponse<List<EventDto>?>(new List<EventDto>(),"failed",false,true);
+            }
+        }
+        public async Task<ResponseDto<EventDto?>> GetEventByIdAsync(Guid EventId,CancellationToken ct)
+        {
+            try
+            {
+                var Event = await _eventDbService.FindPartyEventByIdAsync(EventId,ct);
+                if (Event == null)
+                {
+                    return ResponseHelper.GenerateResponse<EventDto?>(null,"failed",false,false);
+                }
+                var EventDto = new EventDto(Event.Id,Event.Name,Event.PackageId,Event.Type,Event.Status,Event.EndAt,Event.StoppedAt);
+                return ResponseHelper.GenerateResponse<EventDto>(EventDto,"success",true,false);
+
+            }
+            catch(Exception ex)
+            {
+
+                _logger.LogError(ex.Message);
+                return ResponseHelper.GenerateResponse<EventDto?>(null,"failed",false,true);
+            }
+        }
+
+        public async Task<ResponseDto<FullEventDto?>> GetFullEventByIdAsync(Guid EventId, Guid UserId, CancellationToken ct)
+        {
+            try
+            {
+                var isUserOwner = await _eventDbService.IsUserOwnerEvent(EventId,UserId,ct);
+                if (!isUserOwner)
+                {
+                    return ResponseHelper.GenerateResponse<FullEventDto?>(null,"failed user is not OwnerOfThisEvent",false,false);
+                }
+                var Event = await _eventDbService.FindPartyEventByIdAsync(EventId,ct);
+                if (Event == null)
+                {
+                    return ResponseHelper.GenerateResponse<FullEventDto?>(null,"failed",false,false);
+                }
+                var Medias = await _mediaService.GetMediaForEventAsync(EventId,ct);
+                var dto = new FullEventDto(Event.Id,Event.Name,Event.PackageId,Event.Type,Event.Status,Event.EndAt,Event.StoppedAt,Medias.Data);
+                return ResponseHelper.GenerateResponse<FullEventDto?>(dto,"success",true,false);
+            }
+            catch(Exception ex)
+            {
+
+                _logger.LogError(ex.Message);
+                return ResponseHelper.GenerateResponse<FullEventDto?>(null,"failed",false,true);
+            }
+        }
+        
     }
 }

@@ -38,5 +38,10 @@ namespace api.DbServices
             await _dbContext.SaveChangesAsync(ct);
             return null;
         }
+        public async Task<List<Package>> GetPackagesAsync(CancellationToken ct)
+        {
+            var Packages = await _dbContext.Packages.ToListAsync(ct);
+            return Packages;
+        }
     }
 }
