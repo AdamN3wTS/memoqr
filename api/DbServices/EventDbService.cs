@@ -16,7 +16,7 @@ namespace api.DbServices
             _dbContext=appDbContext;
             _packageDbService = packageDbService;
         }
-        public async Task<ResponseDto<PartyEvent?>> CreateEventWithPurchaseAsync(Guid UserId,string Name,Guid PackageId,EventEnum Type,CancellationToken ct)
+        public async Task<ResponseDto<PartyEvent?>> CreateEventWithPurchaseAsync(Guid EventId,Guid UserId,string QrUrl,string Name,Guid PackageId,EventEnum Type,CancellationToken ct)
         {
             try
             {
@@ -27,6 +27,8 @@ namespace api.DbServices
                 }
                 var Event = new PartyEvent
                 {
+                    Id=EventId,
+                    QrUrl=QrUrl,
                     UserId=UserId,
                     PackageId=PackageId,
                     Name=Name,

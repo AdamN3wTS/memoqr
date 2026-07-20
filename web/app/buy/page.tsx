@@ -1,12 +1,15 @@
 "use client"
 
+import { UseAuthContext } from "@/context/AuthContext";
 import getPackages from "@/lib/package";
 import { PackageDto } from "@/types/package"
 import Link from "next/link";
+import { redirect } from "next/navigation";
 import { useEffect, useState } from "react"
 
 
 export default function Buy(){
+    const {isLoggedIn,loading} = UseAuthContext();
     const [packages,setPackages] = useState<PackageDto[]|null>(null);
     const fetcher = async ()=>{
         const res = await getPackages();
@@ -18,8 +21,12 @@ export default function Buy(){
         return;
     }
     useEffect(()=>{
+        if (loading) return; 
+        if(!isLoggedIn){
+            redirect("/");
+        }
         fetcher();
-    },[])
+    },[isLoggedIn,loading])
     return(
         <div className="w-screen min-h-screen flex items-center justify-center px-4 sm:py-8">
             <div className="bg-[rgb(244,241,234)] w-full max-w-6xl rounded-4xl overflow-hidden px-8 py-10">

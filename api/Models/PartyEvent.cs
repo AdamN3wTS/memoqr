@@ -11,6 +11,7 @@ namespace api.Models
         public Guid PackageId {get;set;}
         public Package Package {get;set;}
         public string Name {get;set;}
+        public string QrUrl {get;set;}
         public EventEnum Type {get;set;}
         public EventStatusEnum Status {get;set;}
         public List<Media> Medias {get;set;} = new List<Media>();

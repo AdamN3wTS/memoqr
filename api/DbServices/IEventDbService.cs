@@ -9,7 +9,7 @@ namespace api.DbServices
         public  Task<List<PartyEvent?>?> FindEventsForUserAsync(Guid UserId,CancellationToken ct);
         public Task<PartyEvent?> UpdateStatus(Guid EventId,EventStatusEnum status,CancellationToken ct);
         public Task<PartyEvent?> FindPartyEventByIdAsync(Guid EventId,CancellationToken ct);
-        public Task<ResponseDto<PartyEvent?>> CreateEventWithPurchaseAsync(Guid UserId,string Name,Guid PackageId,EventEnum Type,CancellationToken ct);
+        public Task<ResponseDto<PartyEvent?>> CreateEventWithPurchaseAsync(Guid EventId,Guid UserId,string QrUrl,string Name,Guid PackageId,EventEnum Type,CancellationToken ct);
         public Task<bool> IsUserOwnerEvent(Guid EventId,Guid UserId,CancellationToken ct);
     }
 }

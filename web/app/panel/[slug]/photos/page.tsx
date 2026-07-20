@@ -23,19 +23,25 @@ export default function Page(){
             const eventRes :FullEventDto = res.data as FullEventDto;
             console.log(eventRes);
             setEvent(eventRes); 
+            if(res?.data==null){
+                console.log(res.data);
+                return redirect("/buy");
+            } 
         }
         useEffect(() => {
+            if(loading){
+            return;
+        }
             if(!eventId){
+                redirect("/");
                 return;
             }
             if(!token||!isLoggedIn){
-                return;
-            }
+            redirect("/");
+            return;
+        }
            
-            if(user?.events.length==0){
-            console.log(user);
-            return redirect("/buy");
-            }
+            
             fetchEvent();
         }, [isLoggedIn,loading]);
     

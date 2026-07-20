@@ -12,12 +12,14 @@ namespace api.Services
        
         private readonly IEventDbService _eventDbService;
         private readonly IMediaService _mediaService;
+        private readonly IMediaUploadService _mediaUploadService;
         private readonly ILogger<EventService> _logger;
-        public EventService(IEventDbService eventDbService, ILogger<EventService> logger,IMediaService mediaService)
+        public EventService(IEventDbService eventDbService, ILogger<EventService> logger,IMediaService mediaService,IMediaUploadService mediaUploadService)
         {
             _logger = logger;
             _mediaService = mediaService;
             _eventDbService=eventDbService;
+            _mediaUploadService = mediaUploadService;
         }
         public async Task<ResponseDto<Guid?>> CreateEventAsync(Guid UserId,CreateEventDto dto,CancellationToken ct)
         {
@@ -25,7 +27,10 @@ namespace api.Services
             {
             
                 _logger.LogError($"User : {UserId} started creating Event with Package : {dto.PackageId}");
-                var Event= await _eventDbService.CreateEventWithPurchaseAsync(UserId,dto.Name,dto.PackageId,(EventEnum)dto.Type,ct);
+                var EventId= Guid.NewGuid();
+                var QrCode = QrHelper.GenerateEventQr(EventId);
+                var Url = await _mediaUploadService.InsertCodeQr(QrCode,EventId);
+                var Event= await _eventDbService.CreateEventWithPurchaseAsync(EventId,UserId,Url,dto.Name,dto.PackageId,(EventEnum)dto.Type,ct);
                 if (Event == null)
                 {
                     _logger.LogError($"CreateEventWithPurchaseAsync Error: {Event.Message}");
@@ -51,7 +56,7 @@ namespace api.Services
                 {
                     return ResponseHelper.GenerateResponse<List<EventDto>?>(new List<EventDto>(),"failed",false,false);
                 }
-                var EventsDto = Events.Select(p=>new EventDto(p.Id,p.Name,p.PackageId,p.Type,p.Status,p.EndAt,p.StoppedAt)).ToList();
+                var EventsDto = Events.Select(p=>new EventDto(p.Id,p.Name,p.QrUrl,p.PackageId,p.Type,p.Status,p.EndAt,p.StoppedAt)).ToList();
                 return ResponseHelper.GenerateResponse<List<EventDto>?>(EventsDto,"success",true,false);
 
             }
@@ -71,7 +76,7 @@ namespace api.Services
                 {
                     return ResponseHelper.GenerateResponse<EventDto?>(null,"failed",false,false);
                 }
-                var EventDto = new EventDto(Event.Id,Event.Name,Event.PackageId,Event.Type,Event.Status,Event.EndAt,Event.StoppedAt);
+                var EventDto = new EventDto(Event.Id,Event.Name,Event.QrUrl,Event.PackageId,Event.Type,Event.Status,Event.EndAt,Event.StoppedAt);
                 return ResponseHelper.GenerateResponse<EventDto>(EventDto,"success",true,false);
 
             }
@@ -98,7 +103,7 @@ namespace api.Services
                     return ResponseHelper.GenerateResponse<FullEventDto?>(null,"failed",false,false);
                 }
                 var Medias = await _mediaService.GetMediaForEventAsync(EventId,ct);
-                var dto = new FullEventDto(Event.Id,Event.Name,Event.PackageId,Event.Type,Event.Status,Event.EndAt,Event.StoppedAt,Medias.Data);
+                var dto = new FullEventDto(Event.Id,Event.Name,Event.QrUrl,Event.PackageId,Event.Type,Event.Status,Event.EndAt,Event.StoppedAt,Medias.Data);
                 return ResponseHelper.GenerateResponse<FullEventDto?>(dto,"success",true,false);
             }
             catch(Exception ex)

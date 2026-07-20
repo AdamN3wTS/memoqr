@@ -7,7 +7,8 @@ export interface EventDto{
     type:number,
     status:number,
     endAt:Date,
-    stoppedAt:Date|null
+    stoppedAt:Date|null,
+    qrUrl:string,
 }
 export interface FullEventDto{
     eventId:string,
@@ -17,5 +18,6 @@ export interface FullEventDto{
     status:number,
     endAt:Date,
     stoppedAt:Date|null
-    medias:MediaDto[]|[]
+    medias:MediaDto[]|[],
+    qrUrl:string,
 }

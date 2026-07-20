@@ -2,10 +2,10 @@
 import { UseAuthContext } from "@/context/AuthContext";
 import { newEvent } from "@/lib/event";
 import { redirect, useParams } from "next/navigation";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 
 export default function Page(){
-    const {getValidToken}=UseAuthContext();
+    const {getValidToken,isLoggedIn,loading}=UseAuthContext();
     const { slug: planId } = useParams();
     const [name,setName]=useState("")
     const [type,setType]=useState<number>(10)
@@ -26,10 +26,15 @@ export default function Page(){
                 return;
         }
         console.log('success')
-        redirect("/panel");
-        return;
-        
+        redirect("/panel");        
     }
+    useEffect(()=>{
+        if (loading) return; 
+            if(!isLoggedIn){
+                redirect("/");
+            }
+            
+        },[isLoggedIn])
     return(<div className="w-full h-full flex flex-col items-center justify-center">
         {planId}
         

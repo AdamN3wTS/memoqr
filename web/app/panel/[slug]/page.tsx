@@ -6,7 +6,7 @@ import { findFullEvent, getMyEvent } from "@/lib/event";
 import { EventDto, FullEventDto } from "@/types/event";
 import { redirect, useParams } from "next/navigation";
 import { useEffect, useState } from "react";
-
+import Image from "next/image";
 export default function Page(){
     const {slug:eventId} = useParams();
     const {token,user,isLoggedIn,loading,getValidToken} = UseAuthContext(); 
@@ -19,20 +19,27 @@ export default function Page(){
         }
         const res = await findFullEvent(eventId as string,token as string);
         const eventRes :FullEventDto = res.data as FullEventDto;
-        setEvent(eventRes); 
+        setEvent(eventRes);
+        console.log(eventRes);
+        if(res?.data==null){
+        
+        return redirect("/buy");
+        } 
     }
     useEffect(() => {
+        if(loading){
+            return;
+        }
         if(!eventId){
+            redirect("/");
             return;
         }
         if(!token||!isLoggedIn){
+            redirect("/");
             return;
         }
        
-        if(user?.events.length==0){
-        console.log(user);
-        return redirect("/buy");
-        }
+        
         fetchEvent();
     }, [isLoggedIn,loading]);
     
@@ -45,7 +52,9 @@ export default function Page(){
         <div className="flex-1 text-black p-3">
             
                 <div>{event?.eventId} {event?.name}</div>
-
+                {event?.qrUrl && (
+    <Image src={event.qrUrl} alt="photo" width={300} height={300} />
+)}
             
             
         </div>

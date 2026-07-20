@@ -13,6 +13,13 @@ namespace api.Services
         {
             _r2=r2Client;
         }
+        public async Task<string?> InsertCodeQr(byte[] qr,Guid EventId)
+        {
+            var key = $"qr-codes/{EventId}.png";
+            var stream = new MemoryStream(qr);
+            await _r2.UploadAsync(Bucket,key,stream,qr.Length);
+            return "https://pub-f3305ea1ccfd4a74acd856c2877eade8.r2.dev/" + key;
+        }
         public string GenerateUploadUrl(Guid EventId,Guid MediaId,long ContentLength,string ContentType)
         {
             if (!AllowedMedia.Contains(ContentType))

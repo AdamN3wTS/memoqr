@@ -4,7 +4,6 @@ import { login, register,me as meLib, loginGoogle } from "@/lib/auth";
 import Link from "next/link";
 import { redirect, useRouter } from "next/navigation";
 import { useState } from "react";
-import { GoogleLogin, CredentialResponse } from "@react-oauth/google";
 
 export default function Page(){
     const router = useRouter();
@@ -132,19 +131,7 @@ export default function Page(){
                             
                         </button>
 
-                        <button
-                            type="button"
-                            className="flex-1 flex items-center justify-center gap-2
-                                px-4 py-2.5 rounded-2xl cursor-pointer
-                                bg-[rgb(250,249,246)] border border-[rgb(232,228,218)]
-                                text-[rgb(26,26,24)] font-medium
-                                hover:bg-[rgb(232,228,218)] transition-all"
-                        >
-                            <svg width="18" height="18" viewBox="0 0 18 18" fill="#1877F2">
-                                <path d="M18 9a9 9 0 1 0-10.4 8.9v-6.3H5.3V9h2.3V7c0-2.3 1.36-3.55 3.44-3.55.99 0 2.03.18 2.03.18v2.24h-1.14c-1.13 0-1.48.7-1.48 1.42V9h2.52l-.4 2.6h-2.12v6.3A9 9 0 0 0 18 9z"/>
-                            </svg>
-                            Facebook
-                        </button>
+                        
                     </div>
 
                     <p className="text-center text-sm text-[rgb(107,104,99)]">

@@ -6,6 +6,7 @@ namespace api.Models.Dtos
     public record EventDto(
         Guid EventId,
         string Name,
+        string QrUrl,
         Guid PackageId,
         EventEnum Type,
         EventStatusEnum Status,
@@ -15,6 +16,7 @@ namespace api.Models.Dtos
     public record FullEventDto(
         Guid EventId,
         string Name,
+        string QrUrl,
         Guid PackageId,
         EventEnum Type,
         EventStatusEnum Status,

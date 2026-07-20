@@ -9,32 +9,36 @@ import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 
 export default function Page(){
-    const {token,user,isLoggedIn,loading} = UseAuthContext(); 
-    const [events,setEvents] = useState<EventDto[]|null>(null);
+    const {token,user,isLoggedIn,loading,refreshUser} = UseAuthContext(); 
+    const [events,setEvents] = useState<EventDto[]>([]);
      
     const router = useRouter();
 
 
-    const getEvents= async (token:string)=>{
+    const getEvents = async (token:string) => {
         const res = await getMyEvent(token);
         if(res.success==true){
             const resData:EventDto[] = res.data as EventDto[];
             setEvents(resData);
+            if(resData?.length === 0){
+                return redirect("/buy");
+            }   
         }
-        
     }
     const clickEvent = (eventId:string)=>{
         router.push(`/panel/${eventId}`)
     }
     useEffect(() => {
+        if(loading){
+            return;
+        }
         if(!token||!isLoggedIn){
+            redirect("/");
             return;
         }
         getEvents(token);
-        if(user?.events.length==0){
-        console.log(user);
-        return redirect("/buy");
-    }
+        
+        
     }, [isLoggedIn,loading]);
     
     return(<div className="flex h-screen "> 
