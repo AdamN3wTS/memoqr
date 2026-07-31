@@ -21,6 +21,27 @@ namespace api.Services
             _eventDbService=eventDbService;
             _mediaUploadService = mediaUploadService;
         }
+        public async Task<ResponseDto<object?>> IsUserOwnerEventAsync(Guid UserId,Guid EventId,CancellationToken ct)
+        {
+            try
+            {
+            
+               
+                var Event= await _eventDbService.IsUserOwnerEvent(EventId,UserId,ct);
+                if (Event == null)
+                {
+                    return ResponseHelper.GenerateResponse<object?>(null,"failed",false);
+                }
+                return ResponseHelper.GenerateResponse<object?>(null,"success",true);
+            }
+            catch(Exception ex)
+            {
+                _logger.LogError(ex.Message);
+                return ResponseHelper.GenerateResponse<object?>(null,"error",false,true);
+
+                
+            }
+        }
         public async Task<ResponseDto<Guid?>> CreateEventAsync(Guid UserId,CreateEventDto dto,CancellationToken ct)
         {
             try
@@ -95,7 +116,7 @@ namespace api.Services
                 var isUserOwner = await _eventDbService.IsUserOwnerEvent(EventId,UserId,ct);
                 if (!isUserOwner)
                 {
-                    return ResponseHelper.GenerateResponse<FullEventDto?>(null,"failed user is not OwnerOfThisEvent",false,false);
+                    return ResponseHelper.GenerateResponse<FullEventDto?>(null,"failed user is not Owner Of This Event",false,false);
                 }
                 var Event = await _eventDbService.FindPartyEventByIdAsync(EventId,ct);
                 if (Event == null)
@@ -103,7 +124,7 @@ namespace api.Services
                     return ResponseHelper.GenerateResponse<FullEventDto?>(null,"failed",false,false);
                 }
                 var Medias = await _mediaService.GetMediaForEventAsync(EventId,ct);
-                var dto = new FullEventDto(Event.Id,Event.Name,Event.QrUrl,Event.PackageId,Event.Type,Event.Status,Event.EndAt,Event.StoppedAt,Medias.Data);
+                var dto = new FullEventDto(Event.Id,Event.Name,Event.QrUrl,Event.PackageId,Event.Type,Event.Status,Event.EndAt,Event.StoppedAt,Event.IsPassword,Medias.Data,Event.Limit,Event.MediasLength);
                 return ResponseHelper.GenerateResponse<FullEventDto?>(dto,"success",true,false);
             }
             catch(Exception ex)
@@ -113,6 +134,82 @@ namespace api.Services
                 return ResponseHelper.GenerateResponse<FullEventDto?>(null,"failed",false,true);
             }
         }
-        
-    }
+        public async Task<ResponseDto<FullEventDto?>> GetFullEventGuestByIdAsync(Guid EventId, CancellationToken ct)
+        {
+            try
+            {
+                
+                var Event = await _eventDbService.FindPartyEventByIdAsync(EventId,ct);
+                if (Event == null)
+                {
+                    return ResponseHelper.GenerateResponse<FullEventDto?>(null,"failed",false,false);
+                }
+                var Medias = await _mediaService.GetMediaForEventAsync(EventId,ct);
+                var dto = new FullEventDto(Event.Id,Event.Name,Event.QrUrl,Event.PackageId,Event.Type,Event.Status,Event.EndAt,Event.StoppedAt,Event.IsPassword,Medias.Data,Event.Limit,Event.MediasLength);
+                return ResponseHelper.GenerateResponse<FullEventDto?>(dto,"success",true,false);
+            }
+            catch(Exception ex)
+            {
+
+                _logger.LogError(ex.Message);
+                return ResponseHelper.GenerateResponse<FullEventDto?>(null,"failed",false,true);
+            }
+        }
+
+        public async Task<ResponseDto<object?>> SetPasswordForEventAsync(Guid EventId, Guid UserId, string? password, CancellationToken ct)
+        {
+            try
+            {
+                var isUserOwner = await IsUserOwnerEventAsync(UserId,EventId,ct);
+                if (!isUserOwner.Success)
+                {
+                    return ResponseHelper.GenerateResponse<object?>(null,"failed user is not OwnerOfThisEvent",false,false);
+                }
+                var SetPassword = await _eventDbService.SetPasswordForEvent(EventId,password,ct);
+                if (!SetPassword)
+                {
+                return ResponseHelper.GenerateResponse<object?>(null,"failed",true,false);
+                    
+                }
+                return ResponseHelper.GenerateResponse<object?>(null,"success",true,false);
+            }
+            catch(Exception ex)
+            {
+
+                _logger.LogError(ex.Message);
+                return ResponseHelper.GenerateResponse<object?>(null,"failed",false,true);
+            }
+        }
+        public async Task<ResponseDto<object?>> CheckIfCanUploadMedia(Guid EventId,bool IsPhoto,CancellationToken ct)
+        {
+            try
+            {
+                var response = await _eventDbService.CheckIfCanUploadMedia(EventId,IsPhoto,ct);
+                return response;
+            }
+            catch(Exception ex)
+            {
+                throw;
+            }
+        }
+        public async Task<ResponseDto<object?>> CheckPasswordAsync(Guid EventId,string password,CancellationToken ct)
+        {
+            try
+            {
+                var response = await _eventDbService.FindPartyEventByIdAsync(EventId,ct);
+               
+                var checkPassword = PasswordHelper.PasswordVerify(password,response.Password);
+                if (!checkPassword)
+                {
+                    return ResponseHelper.GenerateResponse<object?>(null,"failed",false);
+                }
+                
+                return ResponseHelper.GenerateResponse<object?>(null,"success",true);
+            }
+            catch(Exception ex)
+            {
+                throw;
+            }
+        }
+    }   
 }

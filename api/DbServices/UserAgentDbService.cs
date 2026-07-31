@@ -15,13 +15,12 @@ namespace api.DbServices
             _dbContext=appDbContext;
         }
 
-        public async Task<UserAgent> CreateUserAgent(string? Name,Guid EventId,CancellationToken ct)
+        public async Task<UserAgent> CreateUserAgent(string? Name,CancellationToken ct)
         {
             var UserAgent = new UserAgent
             {
                 VisitorToken=Convert.ToBase64String(RandomNumberGenerator.GetBytes(32)).ToLower(),
                 Name=Name,
-                EventId=EventId,
             };
             await _dbContext.UserAgents.AddAsync(UserAgent,ct);
             await _dbContext.SaveChangesAsync(ct);

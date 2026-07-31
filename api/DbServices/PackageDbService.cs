@@ -27,16 +27,22 @@ namespace api.DbServices
         }
         public async Task<object?> AddPackageAsync(string Name,decimal Price,PackageEnum Type,int Limit,CancellationToken ct)
         {
-            var Package = new Package
+            try{
+                var Package = new Package
+                {
+                    Name=Name,
+                    Price=Price,
+                    Type = Type,
+                    Limit = Limit
+                };
+                await _dbContext.Packages.AddAsync(Package,ct);
+                await _dbContext.SaveChangesAsync(ct);
+                return null;
+            }
+            catch(Exception ex)
             {
-                Name=Name,
-                Price=Price,
-                Type = Type,
-                Limit = Limit
-            };
-            await _dbContext.Packages.AddAsync(Package,ct);
-            await _dbContext.SaveChangesAsync(ct);
-            return null;
+                throw new Exception($"Błąd tutaj {ex.Message}");
+            }
         }
         public async Task<List<Package>> GetPackagesAsync(CancellationToken ct)
         {

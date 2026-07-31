@@ -9,6 +9,7 @@ export interface EventDto{
     endAt:Date,
     stoppedAt:Date|null,
     qrUrl:string,
+
 }
 export interface FullEventDto{
     eventId:string,
@@ -20,4 +21,7 @@ export interface FullEventDto{
     stoppedAt:Date|null
     medias:MediaDto[]|[],
     qrUrl:string,
+    isPassowrd:string
+    limit:number,
+    mediasLength:number
 }

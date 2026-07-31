@@ -44,7 +44,7 @@ export default function Page(){
             
             fetchEvent();
         }, [isLoggedIn,loading]);
-    
+    redirect("/panel")
     return(<div className="flex h-screen "> 
     <div className="hidden sm:block">
         <NavPanel section="photos" state={1} events={[]} selectedEvent={eventId as string}/> 

@@ -10,7 +10,7 @@ const geistSans = Geist({
 export default function HeaderPanel(){
     const {isLoggedIn,loading} = UseAuthContext();
     const pathname = usePathname()
-    if(pathname.includes("auth") || pathname.includes("panel") || pathname.includes("buy")||pathname.includes("qr")){
+    if(pathname.includes("auth") || pathname.includes("panel") || pathname.includes("buy")||pathname.includes("qr")||pathname.includes("event")){
         return null;
     }
     console.log(isLoggedIn);

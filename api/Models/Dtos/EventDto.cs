@@ -22,7 +22,14 @@ namespace api.Models.Dtos
         EventStatusEnum Status,
         DateTime EndAt,
         DateTime? StoppedAt,
-        List<MediaDto> Medias
+        bool isPassowrd,
+        List<MediaDto> Medias,
+        int Limit,
+        int MediasLength
+        
     );
+    public record SetEventPasswordDto(Guid EventId,string password);
+    public record GetEventPasswordDto(Guid EventId,string password);
+
 
 }

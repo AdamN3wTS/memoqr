@@ -40,7 +40,7 @@ namespace api.DbServices
                 throw;
             }
         }
-         public async Task<List<Media>> GetMediaByAddedIdAsync(Guid AddedById,Guid EventId,CancellationToken ct)
+        public async Task<List<Media>> GetMediaByAddedIdAsync(Guid AddedById,Guid EventId,CancellationToken ct)
         {
             try
             {
@@ -52,6 +52,35 @@ namespace api.DbServices
                 throw;
             }
         }
+        public async Task<Media> GetMediaByIdAsync(Guid MediaId,CancellationToken ct)
+        {
+            try
+            {
+                var Media = await _dbContext.Medias.Where(p=>p.Id==MediaId).FirstOrDefaultAsync(ct);
+                return Media;
+            }
+            catch(Exception ex)
+            {
+                throw;
+            }
+        }
+        public async Task<Media?> EditVisibility(Guid MediaId,CancellationToken ct)
+        {
+            try
+            {
+                var Media = await _dbContext.Medias.Where(p=>p.Id==MediaId).FirstOrDefaultAsync(ct);
+                if (Media != null)
+                {
+                    Media.IsVisible=!Media.IsVisible;
+                    await _dbContext.SaveChangesAsync(ct);
+                }
+                return Media;
+            }
+            catch(Exception ex)
+            {
+                throw;
+            }
+        } 
 
     }
 }

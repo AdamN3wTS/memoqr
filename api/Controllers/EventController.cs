@@ -73,8 +73,8 @@ namespace api.Controller
             return Ok(serviceResult);
         }
         [Authorize(AuthenticationSchemes = JwtBearerDefaults.AuthenticationScheme)]
-        [HttpGet("find-full/{EventId:Guid}")]
-        public async Task<IActionResult> GetFullEvent(Guid EventId,CancellationToken ct)
+        [HttpGet("find-full-owner/{EventId:Guid}")]
+        public async Task<IActionResult> GetFullEventOwner(Guid EventId,CancellationToken ct)
         {
             var UserId = UserHelper.GetUserId(User);
             if (UserId == Guid.Empty)
@@ -84,6 +84,47 @@ namespace api.Controller
                 return BadRequest();
             }   
             var serviceResult = await _eventService.GetFullEventByIdAsync(EventId,UserId,ct);
+            if (serviceResult.Success == false)
+            {
+                return NotFound(serviceResult);
+            }
+            return Ok(serviceResult);
+        }
+        [HttpGet("find-full-guest/{EventId:Guid}")]
+        public async Task<IActionResult> GetFullEventGuest(Guid EventId,CancellationToken ct)
+        {
+            
+            var serviceResult = await _eventService.GetFullEventGuestByIdAsync(EventId,ct);
+            if (serviceResult.Success == false)
+            {
+                return NotFound(serviceResult);
+            }
+            return Ok(serviceResult);
+        }
+        
+        [Authorize(AuthenticationSchemes = JwtBearerDefaults.AuthenticationScheme)]
+        [HttpPost("set-password")]
+        public async Task<IActionResult> SetPassword(SetEventPasswordDto dto,CancellationToken ct)
+        {
+            var UserId = UserHelper.GetUserId(User);
+            if (UserId == Guid.Empty)
+            {
+                Console.WriteLine("Tutaj bład");
+
+                return BadRequest();
+            }   
+            var serviceResult = await _eventService.SetPasswordForEventAsync(dto.EventId,UserId,dto.password,ct);
+            if (serviceResult.Success == false)
+            {
+                return NotFound(serviceResult);
+            }
+            return Ok(serviceResult);
+        }
+        [HttpPost("check-password")]
+        public async Task<IActionResult> CheckPassword(GetEventPasswordDto dto,CancellationToken ct)
+        {
+           
+            var serviceResult = await _eventService.CheckPasswordAsync(dto.EventId,dto.password,ct);
             if (serviceResult.Success == false)
             {
                 return NotFound(serviceResult);

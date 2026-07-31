@@ -7,7 +7,7 @@ namespace api.DbServices
     public interface IUserAgentDbService
     {
         public Task<UserAgentDto?> GetFullUserAgentAsync(string? Token,CancellationToken ct);
-        public Task<UserAgent> CreateUserAgent(string? Name,Guid EventId,CancellationToken ct);
+        public Task<UserAgent> CreateUserAgent(string? Name,CancellationToken ct);
 
     
     }

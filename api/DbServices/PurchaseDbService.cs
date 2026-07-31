@@ -38,7 +38,7 @@ namespace api.DbServices
             }
             catch(Exception ex)
             {
-                throw new Exception();
+                throw new Exception("Błąd tutaj");
             }
         }
         
